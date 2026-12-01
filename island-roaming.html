@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#3b7d96">
+<meta name="description" content="島嶼漫遊：李晨嫣 Lebe 獨立規劃、設計與實作的打工換宿媒合平台。產品決策、角色流程、實際畫面、設計迭代與 AI 協作。">
+<title>島嶼漫遊 — Product Design Case Study / Lebe</title>
+<style>
+/* ===== Tokens ===== */
+:root{
+  --paper:#f5f3eb;--white:#fffdf7;--mist:#e4ecee;--sage:#e8eeeb;
+  --ink:#193e4a;--body:#3f5a62;--muted:#5c7176;--line:#cfdcdc;
+  --blue:#3b7d96;--deep:#24424b;--orange:#ea914e;--orange-ink:#a3582a;--yellow:#f7bd2d;
+  --max:1200px;--nav:64px;--r:16px;
+  --font:Arial,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+/* ===== Base ===== */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--paper);color:var(--body);font:17px/1.85 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p,figure,dl,dd,ul,ol{margin:0}
+h1,h2,h3,h4{color:var(--ink);line-height:1.4;font-weight:600}
+a{color:inherit;text-decoration:none}
+img,video{display:block;max-width:100%;height:auto}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--orange-ink);outline-offset:4px}
+::selection{background:var(--yellow);color:var(--deep)}
+.wrap{width:min(100% - 96px,var(--max));margin-inline:auto}
+.skip{position:fixed;left:16px;top:-60px;z-index:100;background:var(--deep);color:#fff;padding:10px 16px;border-radius:8px}
+.skip:focus{top:12px}
+
+/* ===== Buttons ===== */
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;border:1.5px solid var(--deep);font-size:15px;font-weight:700;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:var(--deep);color:var(--white)}
+.btn.yellow{background:var(--yellow);border-color:var(--yellow);color:var(--deep)}
+.btn.ghost-light{border-color:rgba(255,255,255,.65);color:#fff}
+.btn.ghost-light:hover{background:rgba(255,255,255,.1)}
+
+/* ===== Nav ===== */
+.nav{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:1px solid var(--line)}
+.nav-in{height:var(--nav);display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;color:var(--deep);white-space:nowrap}
+.brand svg{width:26px;height:26px}
+.brand small{font-size:11px;font-weight:400;letter-spacing:.14em;color:var(--muted)}
+.nav-links{display:flex;gap:22px;font-size:14px}
+.nav-links a{position:relative;padding:8px 0;color:var(--body)}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a[aria-current]{color:var(--ink);font-weight:700}
+.nav-links a[aria-current]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--orange)}
+.menu{display:none;border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-size:14px}
+.progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--orange)}
+
+/* ===== Hero ===== */
+.hero{background:var(--blue);color:#e6f1f3;padding-top:72px;overflow:hidden}
+.hero-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:end;margin-bottom:48px}
+.kicker{font-size:16.8px;letter-spacing:.14em;color:#d3e6ea;margin-bottom:18px}
+.hero h1{font-size:clamp(56px,8vw,108px);line-height:1.05;color:var(--white);letter-spacing:.04em}
+.hero h1 span{display:block;margin-top:18px;font-size:clamp(14px,1.5vw,19px);font-weight:400;letter-spacing:.34em;color:#cfe3e8}
+.hero-slogan{font-size:clamp(20px,2vw,26px);line-height:1.6;color:var(--white);margin-bottom:24px}
+.browser{background:var(--deep);border-radius:18px;padding:12px;box-shadow:0 30px 60px -30px rgba(10,30,38,.6)}
+.browser-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:2px 6px 12px;font-size:12px;letter-spacing:.08em;color:#b9d3da}
+.dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--yellow)}
+.dots i:nth-child(2){background:var(--orange)}.dots i:nth-child(3){background:#9cc3cf}
+.browser video{width:100%;border-radius:8px;background:var(--blue)}
+.hero-cap{margin-top:14px;padding-bottom:28px;font-size:14px;color:#d3e6ea}
+.facts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;margin-top:44px;padding:28px 0 44px;border-top:1px solid rgba(255,255,255,.28)}
+.facts dt{font-size:12px;letter-spacing:.14em;color:#c8dfe5;margin-bottom:6px}
+.facts dd{font-size:15px;line-height:1.65;color:#fff}
+.rail{height:14px;border-block:2px solid var(--deep);background:repeating-linear-gradient(90deg,var(--deep) 0 3px,transparent 3px 28px);opacity:.5}
+
+/* ===== Sections ===== */
+.section{padding:112px 0}
+.bg-white{background:var(--white)}
+.bg-sage{background:var(--sage)}
+.bg-dark{background:var(--deep);color:#d3e2e6}
+.sec-head{max-width:780px;margin-bottom:56px}
+.sec-no{display:flex;align-items:baseline;gap:14px;margin-bottom:16px;font-size:13px;font-weight:700;letter-spacing:.16em;color:var(--muted)}
+.sec-no b{font:800 64px/1 "Arial Black",Arial,sans-serif;letter-spacing:0;color:transparent;-webkit-text-stroke:1.5px var(--blue)}
+h2{font-size:clamp(30px,3.6vw,46px);line-height:1.35}
+.lead{margin-top:20px;font-size:18px;line-height:1.9}
+.bg-dark h2,.bg-dark h3{color:var(--white)}
+.bg-dark .sec-no{color:#a9c4cc}
+.bg-dark .sec-no b{-webkit-text-stroke-color:#9cc3cf}
+.bg-dark .lead{color:#c3d6dc}
+.note{font-size:14px;line-height:1.8;color:var(--muted);border-left:3px solid var(--line);padding-left:14px}
+.tag{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#f5e3c6;color:#7a521d}
+
+/* ===== Zoomable images ===== */
+.zoom{position:relative;display:block;width:100%;border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 24px 48px -32px rgba(25,62,74,.55);cursor:zoom-in;text-align:left}
+.zoom img{width:100%;transition:transform .45s}
+.zoom:hover img{transform:scale(1.015)}
+.zoom::after{content:"點擊放大";position:absolute;right:12px;bottom:12px;padding:4px 12px;border-radius:999px;background:rgba(36,66,75,.88);color:#fff;font-size:12px;opacity:0;transition:opacity .2s}
+.zoom:hover::after,.zoom:focus-visible::after{opacity:1}
+
+/* ===== 01 Overview ===== */
+.overview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
+.overview > p{font-size:17px}
+.scope{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:32px}
+.scope h3{font-size:20px;margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}
+.chips li{padding:6px 14px;border-radius:999px;background:var(--mist);color:var(--ink);font-size:14px}
+.scope .note{margin-top:22px}
+
+/* ===== 02 Problem → Response ===== */
+.pr{border-top:1px solid var(--line)}
+.pr-row{display:grid;grid-template-columns:64px minmax(0,1fr) 40px minmax(0,1fr);gap:24px;align-items:start;padding:36px 0;border-bottom:1px solid var(--line)}
+.pr-no{font:800 30px/1.2 "Arial Black",Arial,sans-serif;color:var(--blue)}
+.pr-row h3{font-size:22px;margin-bottom:8px}
+.pr-row p{font-size:16px}
+.pr-arrow{padding-top:2px;text-align:center;font-size:26px;line-height:1.2;color:var(--orange)}
+.pr-res{background:var(--paper);border-radius:14px;padding:22px 24px}
+.pr-res small{display:block;margin-bottom:6px;font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--orange-ink)}
+
+/* ===== 03 Flow (train lines) ===== */
+.line{display:grid;grid-template-columns:270px minmax(0,1fr);gap:40px;padding:40px 0;border-top:1px solid #c3d3d2}
+.line.host{border-bottom:1px solid #c3d3d2}
+.line-head .who{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--blue);color:#fff;font-size:13px;font-weight:700;letter-spacing:.06em}
+.line.host .who{background:var(--orange-ink)}
+.line-head h3{font-size:22px;margin:12px 0 8px}
+.line-head p{font-size:15px;line-height:1.8}
+.line-head .alt{margin-top:10px;font-size:14px;color:var(--muted)}
+.stations{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;padding:0;align-self:center}
+.stations::before{content:"";position:absolute;left:10%;right:10%;top:9px;height:4px;border-radius:2px;background:var(--blue)}
+.line.host .stations::before{background:var(--orange)}
+.stations li{position:relative;padding:0 6px;text-align:center}
+.stations li::before{content:"";position:relative;z-index:1;display:block;width:22px;height:22px;margin:0 auto 14px;border-radius:50%;background:var(--sage);border:4px solid var(--blue)}
+.line.host .stations li::before{border-color:var(--orange)}
+.stations small{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--muted)}
+.stations strong{display:block;margin-top:2px;font-size:17px;color:var(--ink)}
+.stations span{display:block;margin-top:2px;font-size:14px;line-height:1.6;color:var(--body)}
+.ia{margin-top:64px}
+.ia > h3{font-size:22px;margin-bottom:20px}
+.ia-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px}
+.ia-label{margin-bottom:12px;font-size:18px;font-weight:700;color:var(--ink)}
+.ia-label span{font-weight:400;color:var(--muted)}
+.ia-cols{display:grid;gap:12px}
+.ia-cols.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ia-cols.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ia-card{background:var(--white);border:1px solid #c3d3d2;border-radius:14px;padding:20px 22px}
+.ia-card.planned{background:transparent;border-style:dashed}
+.ia-card h4{font-size:17px;margin-bottom:8px}
+.ia-card h4 .tag{margin-left:6px}
+.ia-card ul{padding-left:18px;font-size:14px;line-height:1.9}
+
+/* ===== 04 Screens ===== */
+.shots{display:grid;gap:96px}
+.shot-row{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:56px;align-items:center}
+.shot-row.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.85fr)}
+.shot-row.flip > :first-child{order:2}
+.cap-no{display:block;margin-bottom:12px;font:800 44px/1 "Arial Black",Arial,sans-serif;color:transparent;-webkit-text-stroke:1.2px var(--orange)}
+.cap small{font-size:13px;font-weight:700;letter-spacing:.1em;color:var(--muted)}
+.cap h3{margin:6px 0 12px;font-size:26px;line-height:1.45}
+.cap p{font-size:16px}
+.shot-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+.shot-pair .cap{margin-top:24px}
+.shot-pair .cap-no{font-size:36px}
+
+/* Scrollable screenshots preserve the original image proportions. */
+.shot-preview{min-width:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 24px 48px -32px rgba(25,62,74,.55)}
+.preview-scroll{height:clamp(240px, 32vw, 390px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.preview-scroll:focus-visible,.preview-scroll .zoom:focus-visible{outline-offset:-4px}
+.preview-scroll .zoom{border:0;border-radius:0;box-shadow:none}
+.preview-scroll .zoom img{width:100%;height:auto;transition:none}
+.preview-scroll .zoom:hover img{transform:none}
+.preview-scroll .zoom::after{content:none}
+.preview-hint{padding:6px 12px;border-top:1px solid var(--line);background:var(--white);color:var(--muted);text-align:right;font-size:13px}
+@media(max-width:760px){.preview-scroll{height:min(300px, 60vw)}}
+
+/* ===== 05 Visual & interaction ===== */
+.identity{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center}
+.identity .kw{font-size:21px;font-weight:700;letter-spacing:.12em;color:var(--blue)}
+.identity p{margin-top:12px}
+.swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
+.swatches > div{min-width:0;padding:8px}
+.swatches i{display:block;height:64px;border-radius:10px;border:1px solid var(--line);margin-bottom:10px}
+.swatches span{display:block;font-size:12px;line-height:1.6;color:var(--muted)}
+.swatches b{display:block;min-height:3.2em;font-size:13px;line-height:1.6;color:var(--ink)}
+.doorwin{margin-top:104px}
+.doorwin-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:end;margin-bottom:28px}
+.doorwin-head h3{font-size:28px}
+.doorwin-head p{font-size:16px}
+.doorwin .zoom{background:var(--blue)}
+.dw-body{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:center}
+.dw-notes{display:grid;gap:16px}
+.dw-note{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:24px 26px}
+.dw-note small{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--orange-ink)}
+.dw-note h4{margin:4px 0 8px;font-size:19px}
+.dw-note p{font-size:15px}
+.doorwin .note{margin-top:20px}
+
+/* ===== 06 Iteration ===== */
+.stories{display:grid;gap:96px}
+.story-media{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);gap:16px;align-items:center}
+.story-media .zoom{background:var(--mist)}
+.story-media img{aspect-ratio:16/10;object-fit:contain;padding:48px 16px 16px}
+.story-home{position:relative;display:flex;flex-direction:column;aspect-ratio:16/10;padding:48px 16px 0;background:var(--mist)}
+.story-home .preview-scroll{height:auto;min-height:0;flex:1;overflow-x:hidden}
+.story-home .preview-hint{background:transparent;border-top:0;padding-right:0}
+.story-home img{aspect-ratio:auto;padding:0}
+.compare-single .story-home{max-height:540px}
+.ba{position:absolute;left:12px;top:12px;z-index:1;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.08em}
+.ba.before{background:var(--white);color:var(--muted);border:1px solid var(--line)}
+.ba.after{background:var(--orange);color:#fff}
+.story-home .ba.after{border:1px solid transparent}
+.story-arrow{text-align:center;font-size:26px;color:var(--blue)}
+.story-text{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);gap:16px;margin-top:28px}
+.story-text > div:first-child{padding-right:16px}
+.story-no{margin-right:10px;font:800 15px "Arial Black",Arial,sans-serif;letter-spacing:.04em;color:var(--blue)}
+.story-text small{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--muted)}
+.story-text h3{margin:4px 0 8px;font-size:21px}
+.story-text p{font-size:15px}
+.story-text .after{grid-column:3;border-left:3px solid var(--orange);padding-left:24px}
+.story.plain .story-text{margin-top:0;padding:32px;background:var(--paper);border-radius:var(--r)}
+
+/* ===== 07 AI ===== */
+.ai-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.ai-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);border-radius:var(--r);padding:28px}
+.ai-card small{font-size:12px;font-weight:700;letter-spacing:.14em;color:#eab27c}
+.ai-card h3{margin:8px 0 14px;font-size:22px}
+.ai-card ul{padding-left:18px;font-size:15px;line-height:1.85}
+.ai-card li + li{margin-top:6px}
+.ai-card li::marker{color:#eab27c}
+
+/* ===== 08 Outcome ===== */
+.outcome{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}
+.outcome h3{font-size:26px;margin-bottom:12px}
+.outcome > div > p{font-size:16px}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;list-style:none;padding:0;margin:24px 0 28px}
+.checks li{display:flex;gap:12px;align-items:flex-start;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.6;color:var(--ink)}
+.checks li::before{content:"✓";flex:none;display:grid;place-items:center;width:22px;height:22px;margin-top:1px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px}
+.steps{list-style:none;padding:0;margin:20px 0 24px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);padding:14px 0;border-bottom:1px solid var(--line);font-size:16px}
+.steps li::before{content:"0" counter(s);padding-top:2px;font-size:14px;font-weight:700;color:var(--orange-ink)}
+
+/* ===== Closing ===== */
+.closing{background:var(--blue);color:#e6f1f3;padding:52px 0 32px}
+.closing .sec-no{color:#cfe3e8}
+.closing h2{color:var(--white)}
+.closing-grid{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:32px}
+.closing-grid p{margin-top:16px;font-size:16px}
+.closing .btn.primary{background:var(--white);border-color:var(--white);color:var(--deep)}
+.foot{display:flex;justify-content:space-between;gap:16px;margin-top:80px;padding-top:20px;border-top:1px solid rgba(255,255,255,.28);font-size:13px;color:#d3e6ea}
+
+/* ===== Lightbox ===== */
+dialog{width:min(1180px,calc(100vw - 32px));max-height:94dvh;padding:0;border:0;border-radius:16px;background:var(--paper);color:var(--body)}
+dialog::backdrop{background:rgba(14,36,44,.88)}
+.lb-head,.lb-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px}
+.lb-head{border-bottom:1px solid var(--line)}
+.lb-head h3{font-size:16px}
+#lightbox[open]{display:flex;flex-direction:column;overflow:hidden}
+body:has(#lightbox[open]){overflow:hidden}
+.lb-head,.lb-foot{flex:none}
+.lb-head .icon-btn{flex:none}
+.lb-view{min-height:0;overflow:auto;padding:12px;overscroll-behavior:contain}
+.lb-view:focus-visible{outline-offset:-4px}
+#lb-img{width:100%;height:auto;max-height:70dvh;object-fit:contain}
+.lb-view.is-long img{max-height:none}
+.lb-view.is-full img{width:auto;max-width:none;max-height:none}
+.lb-view.is-full{touch-action:pan-x pan-y pinch-zoom}
+.lb-scale{border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--white);white-space:nowrap}
+.lb-foot p{font-size:14px;color:var(--muted)}
+.lb-ctrl{display:flex;align-items:center;gap:12px;flex:none;font-size:13px}
+.icon-btn{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--line);border-radius:50%;font-size:20px;background:var(--white)}
+
+/* ===== Responsive ===== */
+@media (max-width:1080px){
+  .wrap{width:calc(100% - 64px)}
+  .brand small{display:none}
+  .nav-links{gap:14px;font-size:13px}
+  .facts{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .line{grid-template-columns:1fr;gap:28px}
+  .shot-row,.shot-row.flip{gap:36px}
+  .stations strong{font-size:15px}
+}
+@media (max-width:760px){
+  :root{--nav:58px}
+  body{font-size:16px}
+  .wrap{width:calc(100% - 40px)}
+  .menu{display:block}
+  .nav-links{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:0;padding:8px 20px 16px;background:var(--paper);border-bottom:1px solid var(--line);font-size:15px}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:10px 0}
+  .nav-links a[aria-current]::after{display:none}
+  .section{padding:72px 0}
+  .sec-head{margin-bottom:36px}
+  .sec-no b{font-size:48px}
+  .lead{font-size:16px}
+  .hero{padding-top:44px}
+  .hero-top{grid-template-columns:1fr;gap:24px;margin-bottom:32px}
+  .browser{padding:8px;border-radius:12px}
+  .browser-bar{font-size:10px;padding-bottom:8px}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  .facts div:last-child{grid-column:1/-1}
+  .overview,.identity,.doorwin-head,.outcome,.ia-grid{grid-template-columns:1fr;gap:32px}
+  .pr-row{grid-template-columns:44px minmax(0,1fr);gap:12px 16px;padding:28px 0}
+  .pr-arrow{display:none}
+  .pr-res{grid-column:2}
+  .stations{grid-template-columns:1fr;gap:18px}
+  .stations::before{left:9px;right:auto;top:6px;bottom:6px;width:4px;height:auto}
+  .stations li{padding:0 0 0 40px;text-align:left}
+  .stations li::before{position:absolute;left:0;top:2px;margin:0}
+  .ia-cols.three,.ia-cols.two{grid-template-columns:1fr}
+  .shots,.stories{gap:64px}
+  .shot-row,.shot-row.flip{grid-template-columns:1fr;gap:20px}
+  .shot-row.flip > :first-child{order:0}
+  .shot-pair{grid-template-columns:1fr;gap:56px}
+  .cap h3{font-size:22px}
+  .swatches{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .doorwin{margin-top:72px}
+  .dw-body{grid-template-columns:1fr;gap:20px}
+  .story-media{grid-template-columns:1fr;gap:10px}
+  .story-arrow{transform:rotate(90deg)}
+  .story-text{grid-template-columns:1fr;gap:16px}
+  .story-text > div:first-child{padding-right:0}
+  .story-text .after{grid-column:auto;padding-left:16px}
+  .story.plain .story-text{padding:24px}
+  .ai-grid,.checks{grid-template-columns:1fr}
+  .closing{padding-top:40px}
+  .foot{flex-direction:column;margin-top:56px}
+  #lb-img{max-height:56dvh}
+  .lb-view.is-long img,.lb-view.is-full img{max-height:none}
+  .lb-foot{flex-direction:column;align-items:flex-start;gap:8px;padding:10px 12px}
+  .lb-ctrl{align-self:flex-end}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+
+/* Scale desktop case content independently from the navigation bar. */
+@media(min-width:761px){
+ #main{zoom:.8}
+ .hero h1{font-size:clamp(48px,5.5vw,76px);line-height:1.12}
+}
+@media(max-width:760px){.hero h1{font-size:clamp(42px,10vw,64px)}}
+
+/* Tighter desktop section rhythm with more readable body copy. */
+@media(min-width:761px){
+ .hero{padding-top:48px}
+ .hero-top{margin-bottom:30px;gap:36px}
+ .hero-slogan{margin-bottom:18px}
+ .hero-cap{font-size:16.8px}
+ .facts{margin-top:28px;padding-top:20px;padding-bottom:28px;gap:20px}
+ .facts dd{font-size:18px}
+ .section{padding:76px 0}
+ .sec-head{margin-bottom:36px}
+ .lead{font-size:21.6px;line-height:1.75;margin-top:16px}
+ .overview>p{font-size:20.4px;line-height:1.75}
+ .pr-row{padding:26px 0}
+ .pr-row p{font-size:19.2px;line-height:1.75}
+ .line{padding:28px 0;gap:28px}
+ .line-head p{font-size:18px;line-height:1.75}
+ .line-head .alt{font-size:16.8px}
+ .stations span{font-size:16.8px;line-height:1.6}
+ .ia{margin-top:40px}
+ .ia-card ul{font-size:16.8px;line-height:1.75}
+ .cap p{font-size:19.2px;line-height:1.75}
+ .identity>div>p:not(.kw){font-size:20.4px;line-height:1.75}
+ .doorwin{margin-top:64px}
+ .doorwin-head p{font-size:19.2px;line-height:1.75}
+ .dw-note p{font-size:18px;line-height:1.75}
+ .story-text p{font-size:18px;line-height:1.75}
+ .stories,.shots{gap:64px}
+ .ai-card ul{font-size:18px;line-height:1.75}
+ .outcome>div>p{font-size:19.2px;line-height:1.75}
+ .checks li{font-size:18px}
+ .steps li{font-size:19.2px}
+ .note{font-size:16.8px}
+}
+
+.foot .footer-top{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid #a9c4cc;border-radius:50%;flex:none;transition:background .2s}
+.foot .footer-top:hover{background:rgba(255,255,255,.12)}
+.foot{align-items:center}
+@media(max-width:760px){.foot .footer-top{align-self:flex-end}}
+
+/* Reduce media/card groups in sections 04 and 05 without shrinking text. */
+@media(min-width:761px){
+ #screens .shots,#design .identity,#design .doorwin{width:85%;margin-inline:auto}
+ #screens .shot-row,#screens .shot-row.flip{gap:36px}
+ #screens .shot-pair{gap:28px}
+ #design .identity{gap:36px}
+ #design .dw-body{gap:22px}
+ #design .dw-note{padding:20px 22px}
+}
+
+/* Reduce content surfaces and spacing by 10%, preserving all type sizes. */
+@media(min-width:761px){
+ #main .wrap{width:min(calc(90% - 86.4px),1080px)}
+ .hero{padding-top:43.2px}
+ .hero-top{gap:32.4px;margin-bottom:27px}
+ .hero .browser{padding:10.8px}
+ .hero-cap{padding-bottom:25.2px}
+ .section{padding:68.4px 0}
+ .sec-head{margin-bottom:32.4px}
+ .overview{gap:50.4px}
+ .scope{padding:28.8px}
+ .pr-row{padding:23.4px 0;gap:21.6px}
+ .pr-res{padding:19.8px 21.6px}
+ .line{padding:25.2px 0;gap:25.2px}
+ .ia{margin-top:36px}
+ .ia-card{padding:18px 19.8px}
+ .shots,.stories{gap:57.6px}
+ #screens .shot-row,#screens .shot-row.flip{gap:32.4px}
+ #screens .shot-pair{gap:25.2px}
+ #design .identity{gap:32.4px}
+ .doorwin{margin-top:57.6px}
+ .doorwin-head{gap:50.4px;margin-bottom:25.2px}
+ #design .dw-body{gap:19.8px}
+ #design .dw-note{padding:18px 19.8px}
+ .ai-grid{gap:21.6px}
+ .ai-card{padding:25.2px}
+ .outcome{gap:50.4px}
+ .closing{padding-top:46.8px;padding-bottom:28.8px}
+ .foot{margin-top:72px;padding-top:18px}
+}
+@media(min-width:761px) and (max-width:1080px){#main .wrap{width:calc(90% - 57.6px)}}
+
+/* Give information architecture the same visual weight as role flows. */
+@media(min-width:761px){
+ #flow .ia-grid{grid-template-columns:minmax(0,1fr);gap:28px}
+ #flow .ia-cols{gap:16px}
+ #flow .ia-cols.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #flow .ia-cols.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #flow .ia-card{padding:22px 24px}
+ #flow .ia-card h4{margin-bottom:12px}
+ #flow .ia-card ul{line-height:1.85}
+ #flow .ia-label{margin-bottom:14px}
+}
+
+/* Compact closing, keeping contact actions and type comfortably readable. */
+.closing{padding-top:32px;padding-bottom:24px}
+.closing .sec-no{margin-bottom:12px}
+.closing .foot{margin-top:40px;padding-top:16px}
+.closing-grid{gap:24px}
+.closing-grid p{margin-top:12px}
+@media(max-width:760px){.closing{padding-top:32px}.closing .foot{margin-top:32px}}
+
+.closing .foot{justify-content:flex-end;border-top:0;margin-top:20px;padding-top:0}
+
+/* Keep the rail attached to the recording frame. */
+.hero>.wrap>.rail{margin-top:20px;margin-bottom:24px;opacity:.45}
+
+.closing .actions{align-items:center}
+.closing .actions .footer-top{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border:1px solid #a9c4cc;border-radius:50%;flex:none;transition:background .2s}
+.closing .actions .footer-top:hover{background:rgba(255,255,255,.12)}
+
+/* Retain a small blue breathing space beneath the hero recording. */
+.hero{padding-bottom:28px}
+@media(max-width:760px){.hero{padding-bottom:20px}}
+
+/* Align closing actions with the outcome section right edge. */
+.closing-grid>.actions{margin-left:auto;justify-content:flex-end}
+.closing .actions .footer-top{margin-left:12px}
+
+/* Place the upward control near the outer right edge of the closing. */
+.closing{position:relative}
+@media(min-width:761px){.closing .actions .footer-top{position:absolute;right:31.25px;bottom:24px;margin-left:0}}
+
+/* Interactive case study */
+.stations button{font:inherit;color:inherit;background:transparent;border:0;text-align:left;width:100%;cursor:pointer;padding:12px;border-radius:12px;transition:background .2s,transform .2s}.stations button:hover,.stations button[aria-pressed="true"]{background:#fff9;transform:translateY(-3px)}.stations button small,.stations button strong,.stations button span{display:block}.flow-feedback{margin:20px 0 0;padding:18px 22px;border-left:3px solid #3b7d96;background:#ffffffa8;border-radius:0 12px 12px 0}.flow-feedback b{display:block;margin-bottom:6px}.compare-controls{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}.compare-controls button{font:inherit;padding:8px 16px;border:1px solid #3b7d96;border-radius:30px;background:transparent;color:#3b7d96;cursor:pointer}.compare-controls button[aria-pressed="true"]{background:#3b7d96;color:white}.story-media.compare-single{display:block}.compare-single>.zoom{width:100%}.compare-single>.zoom img{max-height:540px;object-fit:contain}button:focus-visible{outline:3px solid #ea914e;outline-offset:5px}[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){.stations button{transition:none}.stations button:hover,.stations button[aria-pressed="true"]{transform:none}}
+
+
+/* Matching flow uses the case study's existing palette and card rhythm. */
+#flow .stations{grid-template-columns:repeat(4,minmax(0,1fr))}
+.match-flow{margin:28px 0 0;padding:0;background:transparent;border:0;border-radius:0}
+.match-flow header h3{font-size:22px;color:var(--ink);margin:0 0 8px}
+.match-flow header .note{margin:0;color:var(--muted);font-size:15px;line-height:1.8}
+.match-route{margin-top:28px;--route-color:var(--blue)}
+.match-route:nth-of-type(2){--route-color:var(--orange-ink)}
+.match-route h4{display:inline-block;margin:0 0 16px;padding:3px 12px;border-radius:999px;background:var(--route-color);color:var(--white);font-size:13px;letter-spacing:.06em}
+.match-track{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr) 40px minmax(0,1fr);align-items:center;counter-reset:flow-step}
+.flow-node{font:inherit;font-size:17px;font-weight:700;line-height:1.6;text-align:left;color:var(--ink);background:var(--white);border:1px solid #c3d3d2;padding:20px 22px;border-radius:14px;cursor:pointer;min-height:96px;width:100%;transition:border-color .2s,box-shadow .2s}
+.match-track .flow-node{counter-increment:flow-step}
+.match-track .flow-node::before{content:'0' counter(flow-step);display:block;margin-bottom:6px;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--route-color)}
+.flow-node:hover,.flow-node[aria-pressed="true"]{border-color:var(--route-color,var(--blue));box-shadow:inset 0 -3px 0 var(--route-color,var(--blue))}
+.match-arrow{position:relative;display:block;width:100%;height:1px;background:var(--route-color);font-size:0}
+.match-arrow::after{content:'';position:absolute;right:1px;top:-3px;width:7px;height:7px;border-top:1px solid var(--route-color);border-right:1px solid var(--route-color);transform:rotate(45deg)}
+.match-results{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+.match-result-label{display:block;margin-bottom:14px;font-size:14px;color:var(--muted)}
+.match-statuses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.match-statuses .flow-node{min-height:64px;font-size:15px;padding:16px 22px;background:transparent}
+.match-statuses .flow-node::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:10px;background:var(--blue)}
+.match-statuses .flow-node:nth-child(2)::before{background:var(--orange-ink)}
+.match-statuses .flow-node:last-child::before{background:var(--muted)}
+.match-flow .flow-feedback{background:var(--white);border-left:3px solid var(--blue);border-radius:0 14px 14px 0;color:var(--body);font-size:15px;line-height:1.8;padding:18px 22px;margin-top:20px}
+@media(max-width:760px){.match-track{grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr)}.flow-node{padding:14px 10px;font-size:14px;min-height:94px}.match-statuses{gap:8px}.match-statuses .flow-node{padding:12px 8px;font-size:13px;text-align:center}.match-statuses .flow-node::before{margin-right:5px}#flow .stations{grid-template-columns:repeat(4,minmax(0,1fr));gap:0}#flow .stations::before{left:12%;right:12%;top:9px;bottom:auto;width:auto;height:4px}#flow .stations li{text-align:center;padding:0 4px}#flow .stations li::before{margin:0 auto 14px}#flow .stations strong{font-size:14px}#flow .stations span{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.flow-node{transition:none}}
+
+
+@media(min-width:761px){.nav-links{position:relative;left:-48px}}
+
+.ia-label span{font-size:14px}
+
+/* Shared SVG arrow icon style. */
+.arrow-icon{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.16em;flex-shrink:0}
+.pr-arrow .arrow-icon,.story-arrow .arrow-icon{width:26px;height:26px}
+.match-arrow{position:static;display:flex;align-items:center;justify-content:center;height:auto;background:none;color:var(--route-color);font-size:20px}
+.match-arrow::after{content:none}
+.match-arrow .arrow-icon{width:24px;height:24px;max-width:100%}
+.icon-btn .arrow-icon{width:22px;height:22px;vertical-align:middle}
+.btn .arrow-icon{vertical-align:middle}
+
+
+/* Arrow alignment and shared visual language. */
+.pr-arrow{align-self:center;justify-self:center;padding:0;line-height:0}
+.story-arrow{align-self:center;justify-self:center;line-height:0}
+.pr-arrow .arrow-icon,.story-arrow .arrow-icon,.match-arrow .arrow-icon{display:block;width:22px;height:22px;vertical-align:middle}
+.arrow-icon{color:inherit}
+.arrow-icon path{stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pr-arrow{color:var(--orange-ink)}
+.story-arrow{color:var(--blue)}
+.match-arrow{color:var(--route-color,var(--blue));align-self:center}
+.btn .arrow-icon{width:20px;height:20px;display:block}
+.btn>span:has(>.arrow-icon){display:inline-flex;align-items:center;justify-content:center}
+.icon-btn{align-items:center;justify-content:center}
+@media(max-width:760px){.pr-arrow{display:none}}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳至案例內容</a>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 30 30" fill="none" aria-hidden="true"><rect x="5" y="4" width="20" height="18" rx="5" fill="currentColor"/><path d="M8 26l4-4m6 0 4 4" stroke="currentColor" stroke-width="2"/><path d="M9 9h4v5H9zm8 0h4v5h-4z" fill="#f5f3eb"/></svg>
+      島嶼漫遊 <small>CASE STUDY / LEBE</small>
+    </a>
+    <nav class="nav-links" id="nav-links" aria-label="案例章節">
+      <a href="#overview">專案背景</a><a href="#problem">設計起點</a><a href="#flow">角色流程</a><a href="#screens">實際畫面</a><a href="#design">視覺與互動</a><a href="#iteration">設計迭代</a><a href="#ai">AI 協作</a><a href="#outcome">實作成果</a>
+    </nav>
+    <button class="menu" aria-controls="nav-links" aria-expanded="false">章節</button>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+
+<!-- ===== Hero ===== -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <p class="kicker">打工換宿媒合平台・個人全端專題</p>
+        <h1>島嶼漫遊<span>ISLAND ROAMING</span></h1>
+      </div>
+      <div>
+        <p class="hero-slogan">讓打工換宿，<br>成為可以主動探索的旅程。</p>
+        <div class="actions">
+          <a class="btn yellow" href="https://startina803.github.io/IsandRoaming-front/#/" target="_blank" rel="noopener noreferrer">Live Demo <span aria-hidden="true"><svg class="arrow-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M6 18 18 6M6 6h12v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+          <a class="btn ghost-light" href="https://github.com/startina803/IsandRoaming-front" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true"><svg class="arrow-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M6 18 18 6M6 6h12v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        </div>
+      </div>
+    </div>
+    <figure class="browser">
+      <div class="browser-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>ISLAND ROAMING ・ LIVE DEMO</span></div>
+      <video src="screens/%E5%B0%81%E9%9D%A2.mp4" poster="screens/train-poster.webp" width="1904" height="918" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback aria-label="島嶼漫遊首頁的實際操作錄影：滑鼠依序移到四扇車窗上，窗板收起露出風景，最後車門左右滑開"></video>
+    </figure>
+    
+  </div>
+  
+</section>
+
+<!-- ===== 01 Overview ===== -->
+<section class="section" id="overview">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="sec-no"><b>01</b>REVIEW</p>
+      <h2>在出發之前，<br>先讓資訊相遇。</h2>
+      <p class="lead">想體驗另一種生活的旅人，與需要幫手的旅宿主人，如何更清楚地認識彼此？</p>
+    </header>
+    <div class="overview">
+      <p>島嶼漫遊以打工換宿為情境，嘗試將分散的條件與機會，整理成可以瀏覽、比較與回覆的媒合流程。我負責產品規劃、UI 設計與前後端開發，從角色需求與資訊架構出發，讓想法成為可以操作的產品。</p>
+      <div class="scope">
+        <h3>已實作的核心媒合</h3>
+        <ul class="chips">
+          <li>會員與登入驗證</li><li>履歷建立</li><li>職缺刊登</li><li>應徵與邀請</li><li>媒合狀態</li><li>互動地圖</li><li>地區與時間篩選</li><li>RESTful API</li>
+        </ul>
+        <p class="note">旅遊分享、找旅伴與興趣測驗列為後續規劃；本頁的畫面皆為已實作的功能。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 02 Problem → Response ===== -->
+<section class="section bg-white" id="problem">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="sec-no"><b>02</b>PROBLEM <svg class="arrow-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> RESPONSE</p>
+      <h2>三個觀察，<br>形成產品的出發點。</h2>
+      <p class="lead">設計的重點，是讓旅人與旅宿能更容易理解條件、探索機會，並知道如何發起媒合。</p>
+    </header>
+    <div class="pr">
+      <article class="pr-row">
+        <span class="pr-no">01</span>
+        <div><h3>資訊分散、不易比較</h3><p>社團資訊格式不同，地點、時間與換宿條件，需要逐筆閱讀與確認。</p></div>
+        <span class="pr-arrow" aria-hidden="true"><svg class="arrow-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <div class="pr-res"><small>設計回應・STRUCTURE</small><p>以結構化履歷與職缺欄位，搭配地區與時間篩選，協助聚焦合適選擇。</p></div>
+      </article>
+      <article class="pr-row">
+        <span class="pr-no">02</span>
+        <div><h3>反覆私訊、入口不明</h3><p>雙方需來回確認條件，應徵與主動邀請缺少清楚、可循的路徑。</p></div>
+        <span class="pr-arrow" aria-hidden="true"><svg class="arrow-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <div class="pr-res"><small>設計回應・CONNECTION</small><p>將履歷、職缺、應徵與邀請串在一起，讓兩種角色都有可辨識的下一步。</p></div>
+      </article>
+      <article class="pr-row">
+        <span class="pr-no">03</span>
+        <div><h3>想出發，卻還沒方向</h3><p>尚未決定目的地的人，需要比職缺列表更直觀的探索起點。</p></div>
+        <span class="pr-arrow" aria-hidden="true"><svg class="arrow-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <div class="pr-res"><small>設計回應・EXPLORATION</small><p>以台灣地圖連結地區與職缺，從「我想去哪裡」開始，逐步縮小選擇。</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 03 Flow ===== -->
+<section class="section bg-sage" id="flow">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="sec-no"><b>03</b>USER FLOW &amp; IA</p>
+      <h2>兩種角色，<br>一個雙向媒合循環。</h2>
+      <p class="lead">換宿者可以主動應徵；旅宿業者也能邀請幫手。不同入口，回到同一套履歷、職缺與回覆狀態。</p>
+    </header>
+
+    <div class="line">
+      <div class="line-head">
+        <span class="who">換宿者</span>
+        <h3>從探索，到送出應徵。</h3>
+        <p>將條件與經驗整理清楚，讓雙方先理解彼此，再交換機會。</p>
+        <p class="alt">另一條入口：接收旅宿業者的主動邀請。</p>
+      </div>
+      <ol class="stations" aria-label="換宿者流程">
+        <li><small>01</small><strong>建立履歷</strong><span>提供條件與經驗</span></li>
+        <li><small>02</small><strong>地圖 / 篩選</strong><span>瀏覽合適職缺</span></li>
+        <li><small>03</small><strong>查看職缺</strong><span>確認時間與需求</span></li>
+        <li><small>04</small><strong>送出應徵</strong><span>追蹤申請狀態</span></li>
+      </ol>
+    </div>
+    <div class="line host">
+      <div class="line-head">
+        <span class="who">旅宿業者</span>
+        <h3>讓機會找到合適的人。</h3>
+        <p>將「主動找人」與「等待應徵」放進同一套架構，回應不同招募情境。</p>
+        <p class="alt">另一條入口：等待換宿者主動應徵。</p>
+      </div>
+      <ol class="stations" aria-label="旅宿業者流程">
+        <li><small>01</small><strong>刊登職缺</strong><span>維護資料與工作條件</span></li>
+        <li><small>02</small><strong>尋找小幫手</strong><span>瀏覽公開履歷</span></li>
+        <li><small>03</small><strong>邀請 / 應徵</strong><span>發送邀請或處理應徵</span></li>
+        <li><small>04</small><strong>追蹤狀態</strong><span>查看回覆與通知</span></li>
+      </ol>
+    </div>
+
+<div class="match-flow">
+<header><h3>媒合使用者流程</h3><p class="note">兩種發起方式，讓回覆都有明確去向。</p></header>
+<section class="match-route"><h4>換宿者主動應徵</h4><div class="match-track"><button type="button" class="flow-node" data-detail="換宿者先閱讀工作內容、期間與福利，確認是否符合期待。" aria-controls="journey-detail" aria-pressed="false">確認職缺</button><span class="match-arrow" aria-hidden="true"><svg class="arrow-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><button type="button" class="flow-node" data-detail="換宿者向旅宿送出申請；送出後可在後台追蹤。" aria-controls="journey-detail" aria-pressed="false">送出應徵</button><span class="match-arrow" aria-hidden="true"><svg class="arrow-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><button type="button" class="flow-node" data-detail="由收到應徵的旅宿業者決定是否接受。" aria-controls="journey-detail" aria-pressed="false">旅宿回覆</button></div></section><section class="match-route"><h4>旅宿主動邀請</h4><div class="match-track"><button type="button" class="flow-node" data-detail="旅宿業者先了解小幫手的經驗與條件。" aria-controls="journey-detail" aria-pressed="false">查看公開履歷</button><span class="match-arrow" aria-hidden="true"><svg class="arrow-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><button type="button" class="flow-node" data-detail="旅宿向合適的換宿者主動發出邀請。" aria-controls="journey-detail" aria-pressed="false">發送邀請</button><span class="match-arrow" aria-hidden="true"><svg class="arrow-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><button type="button" class="flow-node" data-detail="由收到邀請的換宿者決定是否接受。" aria-controls="journey-detail" aria-pressed="false">換宿者回覆</button></div></section><div class="match-results"><span class="match-result-label">兩條路徑皆依回覆更新狀態</span><div class="match-statuses"><button type="button" class="flow-node" data-detail="雙方可於後台確認接受狀態；不代表已完成實際到職。" aria-controls="journey-detail" aria-pressed="false">接受</button><button type="button" class="flow-node" data-detail="明確顯示此次媒合未成立，讓發起者了解結果。" aria-controls="journey-detail" aria-pressed="false">拒絕</button><button type="button" class="flow-node" data-detail="尚未收到回覆時維持等待，不將未回覆視為拒絕。" aria-controls="journey-detail" aria-pressed="false">等待回覆</button></div></div><p id="journey-detail" class="flow-feedback" role="status">點選任一節點，查看這一步的設計目的。</p></div>    <div class="ia">
+      <h3>資訊架構</h3>
+      <div class="ia-grid">
+        <div>
+          <p class="ia-label">前台</p>
+          <div class="ia-cols three">
+            <article class="ia-card"><h4>認識與進入</h4><ul><li>首頁與平台特色</li><li>註冊 / 登入</li><li>換宿者 / 旅宿業者入口</li></ul></article>
+            <article class="ia-card"><h4>探索與媒合</h4><ul><li>地圖與職缺搜尋</li><li>地區、時間篩選</li><li>職缺內容 / 應徵</li></ul></article>
+            <article class="ia-card planned"><h4>延伸體驗<span class="tag">規劃中</span></h4><ul><li>旅遊分享</li><li>尋找旅伴</li><li>測驗去哪兒</li></ul></article>
+          </div>
+        </div>
+        <div>
+          <p class="ia-label">後台 <span>・會員登入後依角色分流</span></p>
+          <div class="ia-cols two">
+            <article class="ia-card"><h4>換宿者後台</h4><ul><li>個人資料 / 履歷管理</li><li>申請狀態</li><li>通知中心 / 接收回覆</li></ul></article>
+            <article class="ia-card"><h4>旅宿業者後台</h4><ul><li>個人資料 / 工作管理</li><li>邀請狀態 / 通知中心</li><li>公開履歷 / 發送邀請</li></ul></article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 04 Screens ===== -->
+<section class="section bg-white" id="screens">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="sec-no"><b>04</b>ACTUAL SCREENS</p>
+      <h2>從選一個車站，<br>到看懂一份職缺。</h2>
+      <p class="lead">從地圖探索、閱讀職缺，到選擇角色、登入註冊與管理資料，以下是兩種角色在 Live Demo 裡會看到的畫面。</p>
+    </header>
+    <div class="shots">
+      <figure class="shot-row">
+        <button class="zoom" data-title="尋找換宿 / 地圖探索"><img src="screens/006%20-%20%E5%B0%8B%E6%89%BE%E6%8F%9B%E5%AE%BF%20-%20%E5%B3%B6%E5%B6%BC%E6%BC%AB%E9%81%8A.png" width="1920" height="929" loading="lazy" alt="尋找換宿頁：選取宜蘭後，右側「宜蘭 車站」列出當地的換宿職缺。"></button>
+        <figcaption class="cap"><span class="cap-no">01</span><small>尋找換宿</small><h3>從地圖開始，<br>先決定想去哪裡。</h3><p>點選縣市或離島，右側「列車總覽」就切換成該地區的車站，列出當地的換宿職缺。</p></figcaption>
+      </figure>
+      <figure class="shot-row flip">
+        <div class="shot-preview">
+        <div class="preview-scroll" tabindex="0" role="region" aria-label="職缺 / 詳細內容（可垂直捲動）">
+          <button type="button" class="zoom" data-title="職缺 / 詳細內容" data-long><img src="screens/007%20-%20%E5%B3%B6%E5%B6%BC%E6%BC%AB%E9%81%8A.png" width="1920" height="1617" loading="lazy" alt="鬆貓們民宿的完整職缺，包含換宿期間、需求人數、工作內容、福利與注意事項。"></button>
+        </div>
+        <p class="preview-hint">上下捲動 · 點圖放大</p>
+      </div>
+        <figcaption class="cap"><span class="cap-no">02</span><small>職缺內容</small><h3>條件先列清楚，<br>再看細節。</h3><p>換宿期間與需求人數整理在前面，接著依序是工作內容、小幫手福利與注意事項。</p></figcaption>
+      </figure>
+      <figure class="shot-row">
+        <button type="button" class="zoom" data-title="首頁 / 角色入口"><img src="screens/009%20-%20%E5%B3%B6%E5%B6%BC%E6%BC%AB%E9%81%8A.png" width="1920" height="919" loading="lazy" alt="首頁角色入口：「我是背包客」與「我是店家」兩張卡片，各有建立履歷、刊登職缺按鈕。"></button>
+        <figcaption class="cap"><span class="cap-no">03</span><small>角色入口</small><h3>首頁就分成兩種身分。</h3><p>背包客建立履歷、店家刊登職缺，兩種角色從同一頁出發，各有清楚的第一步。</p></figcaption>
+      </figure>
+      <div class="shot-pair">
+        <figure>
+        <button type="button" class="zoom" data-title="會員登入"><img src="screens/010%20-%20%E5%B3%B6%E5%B6%BC%E6%BC%AB%E9%81%8A.png" width="1920" height="919" loading="lazy" alt="會員登入視窗左側是藍皮列車照片，右側有帳號、密碼欄位及註冊入口。"></button>
+        <figcaption class="cap"><span class="cap-no">04</span><small>會員登入</small><h3>登入與註冊集中在同一處。</h3><p>已有帳號可以直接登入，第一次使用可以從登入視窗切換到註冊。</p></figcaption>
+      </figure>
+        <figure>
+        <button type="button" class="zoom" data-title="註冊 / 帶入身分"><img src="screens/011%20-%20%E5%B3%B6%E5%B6%BC%E6%BC%AB%E9%81%8A.png" width="1920" height="919" loading="lazy" alt="註冊視窗左側是車窗外的海景，右側表單的身分欄顯示背包客。"></button>
+        <figcaption class="cap"><span class="cap-no">05</span><small>註冊</small><h3>從入口帶入身分，少選一步。</h3><p>從首頁按鈕進入註冊時，身分欄已預先選好。左側車窗外的海景延續列車旅程的情境。</p></figcaption>
+      </figure>
+      </div>
+      <div class="shot-pair">
+        <figure>
+        <div class="shot-preview">
+        <div class="preview-scroll" tabindex="0" role="region" aria-label="旅宿業者 / 工作管理（可垂直捲動）">
+          <button type="button" class="zoom" data-title="旅宿業者 / 工作管理" data-long><img src="screens/012%20-%20%E5%B3%B6%E5%B6%BC%E6%BC%AB%E9%81%8A.png" width="1891" height="2048" loading="lazy" alt="旅宿後台的換宿工作管理，包含照片、地點、換宿期間、工作條件與發布開關。"></button>
+        </div>
+        <p class="preview-hint">上下捲動 · 點圖放大</p>
+      </div>
+        <figcaption class="cap"><span class="cap-no">06</span><small>旅宿業者後台</small><h3>管理換宿工作。</h3><p>在同一頁編輯照片、工作條件與福利，並控制職缺是否發布。</p></figcaption>
+      </figure>
+        <figure>
+        <div class="shot-preview">
+        <div class="preview-scroll" tabindex="0" role="region" aria-label="換宿者 / 履歷管理（可垂直捲動）">
+          <button type="button" class="zoom" data-title="換宿者 / 履歷管理" data-long><img src="screens/015%20-%20%E5%B3%B6%E5%B6%BC%E6%BC%AB%E9%81%8A.png" width="1728" height="2048" loading="lazy" alt="換宿者後台的完整履歷表單，包含工作經驗、期望地點、換宿動機與公開開關。"></button>
+        </div>
+        <p class="preview-hint">上下捲動 · 點圖放大</p>
+      </div>
+        <figcaption class="cap"><span class="cap-no">07</span><small>換宿者後台</small><h3>編輯與公開履歷。</h3><p>整理工作經驗、換宿偏好與動機，再選擇是否公開履歷。</p></figcaption>
+      </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 05 Visual & Interaction ===== -->
+<section class="section" id="design">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="sec-no"><b>05</b>VISUAL &amp; INTERACTION</p>
+      <h2>從車窗打開，<br>看見另一種生活。</h2>
+      <p class="lead">藍皮列車的自由與懷舊，搭配台灣在地風景。讓品牌敘事與尋找換宿機會的任務，一起出現在介面裡。</p>
+    </header>
+    <div class="identity">
+      <button class="zoom" data-title="藍皮列車 / 品牌視覺"><img src="screens/brand(2).webp" width="800" height="532" loading="lazy" alt="原作品的藍皮列車品牌視覺：兩位旅人倚在藍皮列車的車窗旁。"></button>
+      <div>
+        <p class="kw">自由・懷舊・走出舒適圈</p>
+        <p>藍色承接列車與旅程意象；橘色呼應出發的勇氣與人情溫度；黃色作為輔助亮點。以卡片整理資訊，讓視覺特色與資訊可讀性並存。</p>
+        <div class="swatches" aria-label="專案色彩規劃">
+          <div><i style="background:#3b7d96"></i><b>TRAIN BLUE</b><span>#3B7D96</span></div>
+          <div><i style="background:#ea914e"></i><b>WARM ORANGE</b><span>#EA914E</span></div>
+          <div><i style="background:#f7bd2d"></i><b>SIGNAL YELLOW</b><span>#F7BD2D</span></div>
+          <div><i style="background:#ffffff"></i><b>CLEAN WHITE</b><span>#FFFFFF</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="doorwin">
+      <div class="doorwin-head">
+        <h3>窗戶與車門，<br>讓互動有留下來的理由。</h3>
+        <p>上下開啟的窗戶，呼應看風景；左右開啟的門，呼應進入旅程。兩個動作都直接對應探索的入口。</p>
+      </div>
+      <div class="dw-body">
+        <button class="zoom" data-title="首頁 / 窗戶與車門"><img src="screens/train-poster.webp" width="1904" height="918" loading="lazy" alt="首頁列車區：四扇車窗旁的車門已向左右滑開，露出車廂與「開始旅程」入口。"></button>
+        <div class="dw-notes">
+          <div class="dw-note"><small>WINDOW</small><h4>窗戶：看見風景</h4><p>滑鼠移到窗戶上，窗板往上收起、露出風景。四扇窗對應換宿的四個理由：跳脫舒適、結交新友、出走解憂、深入在地。</p></div>
+          <div class="dw-note"><small>DOOR</small><h4>車門：走進旅程</h4><p>移到車門上，車門左右滑開，看見車廂內部與「開始旅程」。</p></div>
+        </div>
+      </div>
+      <p class="note">上圖為車門開啟的狀態。頁首錄影依序展示四扇窗戶與車門的操作。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 06 Iteration ===== -->
+<section class="section bg-white" id="iteration">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="sec-no"><b>06</b>ITERATION</p>
+      <h2>先整理資訊，<br>再把方向做成畫面。</h2>
+      <p class="lead">以原始線框圖討論探索入口與資訊層級，再把回饋帶回視覺與互動。</p>
+    </header>
+    <div class="stories">
+      <article class="story">
+        <div class="story-media">
+          <div class="shot-preview story-home">
+            <span class="ba before">BEFORE・線框圖</span>
+            <div class="preview-scroll" tabindex="0" role="region" aria-label="首頁 / 原始線框圖（可垂直捲動）">
+              <button type="button" class="zoom" data-title="首頁 / 原始線框圖"><img src="screens/wire-home(2).webp" width="715" height="532" loading="lazy" alt="首頁原始線框圖：四個藍色區塊排在海景照片上，下方有一列小火車。"></button>
+            </div>
+            <p class="preview-hint">上下捲動 · 點圖放大</p>
+          </div>
+          <span class="story-arrow" aria-hidden="true"><svg class="arrow-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div class="shot-preview story-home">
+            <span class="ba after">AFTER・實際畫面</span>
+            <div class="preview-scroll" tabindex="0" role="region" aria-label="首頁 / 完整實際畫面（可垂直捲動）">
+              <button type="button" class="zoom" data-title="首頁 / 完整實際畫面" data-long><img src="screens/001%20-%20%E5%B3%B6%E5%B6%BC%E6%BC%AB%E9%81%8A.png" width="1215" height="2048" loading="lazy" alt="完整首頁，從列車與車窗互動、品牌理念介紹，一路到背包客與店家的角色入口。"></button>
+            </div>
+            <p class="preview-hint">上下捲動 · 點圖放大</p>
+          </div>
+        </div>
+        <div class="story-text">
+          <div><small><b class="story-no">01</b>原設計問題</small><h3>車廂與換宿主題連結生硬。</h3><p>原有車廂偏向造型展示，需要更清楚的探索與進入線索。</p></div>
+          <div class="after"><small>我的調整</small><h3>將列車化為可探索的介面。</h3><p>四個區塊做成車廂上的窗戶，並加上車門入口；以窗戶與車門的開啟動作串連探索，AI 協助提供具體動畫做法。</p></div>
+        </div>
+      </article>
+      <article class="story">
+        <div class="story-media">
+          <button class="zoom" data-title="尋找地圖 / 原始線框圖"><span class="ba before">BEFORE・線框圖</span><img src="screens/wire-map(2).webp" width="715" height="532" loading="lazy" alt="尋找地圖原始線框圖：左側對話框提示點選地圖，台灣地圖是右側的一張卡片。"></button>
+          <span class="story-arrow" aria-hidden="true"><svg class="arrow-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <button class="zoom" data-title="尋找換宿 / 實際畫面"><span class="ba after">AFTER・實際畫面</span><img src="screens/006%20-%20%E5%B0%8B%E6%89%BE%E6%8F%9B%E5%AE%BF%20-%20%E5%B3%B6%E5%B6%BC%E6%BC%AB%E9%81%8A.png" width="1920" height="929" loading="lazy" alt="尋找換宿實際畫面：地圖佔據左半頁，右側列車總覽顯示所選地區。"></button>
+        </div>
+        <div class="story-text">
+          <div><small><b class="story-no">02</b>設計判斷</small><h3>把「我想去哪裡」變成入口。</h3><p>地圖將地區與職缺連結，支持尚未決定目的地的旅人開始探索。</p></div>
+          <div class="after"><small>實際做法</small><h3>地圖放大成頁面主體。</h3><p>線框圖裡地圖只是右側一張卡片；實作時改由地圖佔據左半頁，右側「列車總覽」承接選到的地區。</p></div>
+        </div>
+      </article>
+      <article class="story plain">
+        <div class="story-text">
+          <div><small><b class="story-no">03</b>老師與同學的回饋</small><h3>元素與漫遊主題仍有落差。</h3><p>回饋促使我重新檢視裝飾元素與整體主題的關係。</p></div>
+          <div class="after"><small>我的取捨</small><h3>收斂到同一套漫遊敘事。</h3><p>統整列車、站牌與動畫，讓互動共同服務探索體驗。</p></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 07 AI ===== -->
+<section class="section bg-dark" id="ai">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="sec-no"><b>07</b>AI COLLABORATION</p>
+      <h2>讓 AI 加速探索，<br>也讓判斷可以被檢視。</h2>
+      <p class="lead">從動畫發想到資料整合，AI 協助提出方案；方向選擇、調整與整合，仍由我負責。</p>
+    </header>
+    <div class="ai-grid">
+      <article class="ai-card"><small>HUMAN / DIRECTION</small><h3>我負責什麼</h3><ul><li>定義產品目標與角色需求。</li><li>規劃資訊架構、流程與視覺方向。</li><li>選擇及調整 AI 提供的方案。</li><li>整合前後端功能，對照需求檢視產出。</li></ul></article>
+      <article class="ai-card"><small>AI / EXPLORATION</small><h3>AI 協助什麼</h3><ul><li>發想列車窗戶動畫與 Logo 方向。</li><li>生成部分程式碼、圖片與測試資料。</li><li>協助分析錯誤原因。</li><li>提供程式修正與資料整合建議。</li></ul></article>
+      <article class="ai-card"><small>REVIEW / VALIDATION</small><h3>如何檢視是否合適</h3><ul><li>介面是否符合既定視覺方向。</li><li>功能邏輯與資料傳遞是否正確。</li><li>互動是否能操作、回饋是否清楚。</li><li>實際流程是否回應原本需求。</li></ul></article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 08 Outcome ===== -->
+<section class="section" id="outcome">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="sec-no"><b>08</b>OUTCOME &amp; NEXT STEPS</p>
+      <h2>讓設計走到，<br>可以操作的地方。</h2>
+      <p class="lead">這個專案讓我練習在產品、設計與工程之間做取捨，從完整流程出發，逐步累積可檢視的實作。</p>
+    </header>
+    <div class="outcome">
+      <div>
+        <h3>核心媒合，已完成實作。</h3>
+        <p>以 Vue 3、Vuetify 與 SCSS 建構介面，透過 Axios / RESTful API 串接 Node.js 與 MongoDB，完成畫面與資料的交換。</p>
+        <ul class="checks"><li>會員與登入驗證</li><li>履歷建立、職缺刊登</li><li>應徵、邀請與媒合狀態</li><li>互動地圖、地區與時間篩選</li></ul>
+        <div class="actions">
+          <a class="btn primary" href="https://startina803.github.io/IsandRoaming-front/#/" target="_blank" rel="noopener noreferrer">Live Demo <span aria-hidden="true"><svg class="arrow-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M6 18 18 6M6 6h12v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+          <a class="btn" href="https://github.com/startina803/IsandRoaming-front" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true"><svg class="arrow-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M6 18 18 6M6 6h12v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        </div>
+      </div>
+      <div>
+        <h3>下一步，從核心任務驗證。</h3>
+        <p>先釐清「是否找得到、填得懂、回覆得清楚」，再決定延伸體驗的優先順序。</p>
+        <ol class="steps"><li>招募兩種角色，檢視探索與媒合任務。</li><li>比較地圖與列表入口的任務表現。</li><li>補齊錯誤、空結果、拒絕邀請等情境。</li><li>整理回歸案例與可追溯的改善紀錄。</li></ol>
+        <p class="note">Live Demo 為原專案入口；完整資料與媒合操作仍依後端服務可用狀態而定。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Closing ===== -->
+<section class="closing">
+  <div class="wrap">
+    <p class="sec-no">NEXT STOP / LEBE</p>
+    <div class="closing-grid">
+      <div>
+        <h2>串聯需求、設計與實作，<br>讓想法成為能被體驗的產品。</h2>
+        <p>李晨嫣 Lebe / Product Design × Frontend Engineering × AI</p>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="index.html#projects">返回履歷網站</a>
+        <a class="btn ghost-light" href="mailto:startina811@gmail.com">聯絡我 <span aria-hidden="true"><svg class="arrow-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M6 18 18 6M6 6h12v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="footer-top" href="#top" aria-label="回到起點" title="回到起點"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<dialog id="lightbox" aria-labelledby="lb-title">
+  <div class="lb-head"><h3 id="lb-title">專案圖片</h3><button class="icon-btn" id="lb-close" aria-label="關閉圖片">×</button></div>
+  <div class="lb-view" tabindex="0" role="region" aria-label="圖片檢視，可捲動"><img id="lb-img" alt=""></div>
+  <div class="lb-foot"><p id="lb-desc"></p><div class="lb-ctrl"><button type="button" class="lb-scale" id="lb-scale">原尺寸</button><button class="icon-btn" id="lb-prev" aria-label="上一張"><svg class="arrow-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M19 12H5m6-6-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="lb-count"></span><button class="icon-btn" id="lb-next" aria-label="下一張"><svg class="arrow-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+</dialog>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  /* Mobile menu */
+  const menu = $('.menu'), links = $('#nav-links'), dialog = $('#lightbox');
+  const closeMenu = () => { links.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); menu.textContent = '章節'; };
+  menu.addEventListener('click', () => {
+    const open = !links.classList.contains('open');
+    links.classList.toggle('open', open);
+    menu.setAttribute('aria-expanded', String(open));
+    menu.textContent = open ? '關閉' : '章節';
+  });
+  $$('a', links).forEach(a => a.addEventListener('click', closeMenu));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !dialog.open) closeMenu(); });
+
+  /* Reading progress + current section */
+  const navLinks = $$('a', links);
+  const sections = navLinks.map(a => $(a.getAttribute('href')));
+  let ticking = false;
+  const update = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    $('.progress').style.width = (max > 0 ? scrollY / max * 100 : 0) + '%';
+    let current = -1;
+    sections.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * 0.35) current = i; });
+    navLinks.forEach((a, i) => i === current ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
+    ticking = false;
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', () => { if (innerWidth > 760) closeMenu(); update(); });
+  update();
+
+  /* Respect reduced motion for the hero recording */
+  const video = $('.hero video');
+  if (video && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    video.removeAttribute('autoplay'); video.pause();
+  }
+
+  /* Lightbox: every .zoom button, in page order */
+  const items = $$('.zoom'), big = $('#lb-img');
+  const view = $('.lb-view'), scale = $('#lb-scale');
+  const setFullSize = full => {
+    view.classList.toggle('is-full', full);
+    scale.textContent = full ? '符合視窗' : '原尺寸';
+    view.scrollTo(0, 0);
+  };
+  let index = 0, opener = null;
+  const show = i => {
+    index = (i + items.length) % items.length;
+    const item = items[index];
+    const img = $('img', item);
+    view.classList.toggle('is-long', item.hasAttribute('data-long'));
+    setFullSize(false);
+    big.setAttribute('width', img.getAttribute('width'));
+    big.setAttribute('height', img.getAttribute('height'));
+    big.src = img.currentSrc || img.src;
+    big.alt = img.alt;
+    $('#lb-title').textContent = item.dataset.title;
+    $('#lb-desc').textContent = img.alt;
+    $('#lb-count').textContent = (index + 1) + ' / ' + items.length;
+  };
+  items.forEach((button, i) => button.addEventListener('click', () => {
+    opener = button;
+    dialog.showModal();
+    show(i);
+  }));
+  scale.addEventListener('click', () => {
+    setFullSize(!view.classList.contains('is-full'));
+    view.focus({preventScroll: true});
+  });
+  $('#lb-close').addEventListener('click', () => dialog.close());
+  $('#lb-prev').addEventListener('click', () => show(index - 1));
+  $('#lb-next').addEventListener('click', () => show(index + 1));
+  dialog.addEventListener('keydown', e => {
+    if (e.target === view && view.classList.contains('is-full')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1); }
+  });
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => opener && opener.focus({preventScroll: true}));
+})();
+</script>
+
+<script>
+(() => {
+  const flowNodes = [...document.querySelectorAll('.flow-node')];
+  flowNodes.forEach(button => button.addEventListener('click', () => {
+    flowNodes.forEach(node => node.setAttribute('aria-pressed', String(node === button)));
+    document.getElementById('journey-detail').textContent = button.textContent + '：' + button.dataset.detail;
+  }));
+  document.querySelectorAll('.story-media').forEach(media => {
+    const images = [...media.querySelectorAll(':scope > .zoom, :scope > .story-home')]; if(images.length !== 2) return;
+    const controls = document.createElement('div'); controls.className='compare-controls';
+    controls.setAttribute('role','group'); controls.setAttribute('aria-label','切換設計前後畫面');
+    const buttons = ['並排比較','原始線框','實際畫面'].map((label,i) => {
+      const b=document.createElement('button'); b.type='button'; b.textContent=label;
+      b.addEventListener('click',()=>{
+        buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+        media.classList.toggle('compare-single',i!==0);
+        images.forEach((image,j)=>image.hidden=i!==0&&j!==i-1);
+        const arrow=media.querySelector('.story-arrow'); if(arrow) arrow.hidden=i!==0;
+      });controls.append(b);return b;
+    });media.before(controls);buttons[0].click();
+  });
+})();
+</script>
+
+</body>
+</html>
